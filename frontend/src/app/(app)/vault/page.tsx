@@ -13,6 +13,7 @@ export default function Vault() {
   const api = useApi();
   const [search, setSearch] = useState(''), [q, setQ] = useState(''), [cat, setCat] = useState(''), [folder, setFolder] = useState(''), [sort, setSort] = useState('date_desc'), [view, setView] = useState<'grid' | 'list'>('grid');
   useEffect(() => { const t = setTimeout(() => setQ(search), 300); return () => clearTimeout(t); }, [search]);
+  useEffect(() => { const folderId = new URLSearchParams(window.location.search).get('folderId'); if (folderId) setFolder(folderId); }, []);
   const qs = new URLSearchParams({ ...(q && { search: q }), ...(cat && { category: cat }), ...(folder && { folderId: folder }), sort }).toString();
   const docs = useQuery<Doc[]>(`/documents?${qs}`), folders = useQuery<Folder[]>('/folders'), all = useQuery<Doc[]>('/documents');
   const [prev, setPrev] = useState<Doc | null>(null), [smart, setSmart] = useState<Doc | null>(null), [share, setShare] = useState<Doc | null>(null), [edit, setEdit] = useState<Doc | null>(null), [folderModal, setFolderModal] = useState<Folder | 'new' | null>(null);

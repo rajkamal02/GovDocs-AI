@@ -8,3 +8,29 @@ body { font-family: 'DM Sans', system-ui, sans-serif; -webkit-font-smoothing: an
 ::-webkit-scrollbar { width: 6px; height: 6px; } ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
 input[type=range] { accent-color: #2563eb; }
 .checker { background-image: linear-gradient(45deg,#e2e8f0 25%,transparent 25%),linear-gradient(-45deg,#e2e8f0 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#e2e8f0 75%),linear-gradient(-45deg,transparent 75%,#e2e8f0 75%); background-size: 14px 14px; background-position: 0 0,0 7px,7px -7px,-7px 0; }
+
+.theme-icon-moon { display: none; }
+.dark .theme-icon-sun { display: none; }
+.dark .theme-icon-moon { display: inline; }
+html.dark, html.dark body { background: #0b1120; color: #e2e8f0; }
+.dark body { color-scheme: dark; }
+.dark .bg-white, .dark [class~="bg-white/95"] { background-color: #111827 !important; }
+.dark .bg-slate-50 { background-color: #172033 !important; }
+.dark .bg-slate-100 { background-color: #1e293b !important; }
+.dark [class~="bg-brand-50"], .dark [class~="bg-violet-50"], .dark [class~="bg-emerald-50"], .dark [class~="bg-orange-50"] { background-color: #1e293b !important; }
+.dark [class~="bg-red-50"] { background-color: #3b1d2b !important; }
+.dark [class~="bg-amber-50"] { background-color: #3a2b17 !important; }
+.dark .border-slate-100, .dark .border-slate-200, .dark .border-slate-300 { border-color: #334155 !important; }
+.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: #334155 !important; }
+.dark .text-slate-900, .dark .text-slate-800, .dark .text-slate-700 { color: #e2e8f0 !important; }
+.dark .text-slate-600 { color: #cbd5e1 !important; }
+.dark .text-slate-500, .dark .text-slate-400 { color: #94a3b8 !important; }
+.dark .text-brand-700, .dark .text-brand-600 { color: #93c5fd !important; }
+.dark .text-violet-700, .dark .text-emerald-700, .dark .text-orange-700 { color: #cbd5e1 !important; }
+.dark .text-red-700 { color: #fda4af !important; }
+.dark .text-amber-800 { color: #fcd34d !important; }
+.dark .text-emerald-800 { color: #6ee7b7 !important; }
+.dark .hover\:bg-slate-50:hover { background-color: #1e293b !important; }
+.dark .hover\:bg-slate-100:hover { background-color: #334155 !important; }
+.dark input, .dark textarea, .dark select { color-scheme: dark; }
+.dark ::-webkit-scrollbar-thumb { background: #475569; }

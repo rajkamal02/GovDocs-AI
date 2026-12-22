@@ -33,15 +33,50 @@ export class CryptoService {
   }
 
   verify(token: string): Record<string, any> | null {
-    const [body, sig] = String(token || '').split('.');
-    if (!body || !sig) return null;
-    const expect = crypto.createHmac('sha256', this.signKey).update(body).digest();
-    let given: Buffer;
-    try { given = Buffer.from(sig, 'base64url'); } catch { return null; }
-    if (given.length !== expect.length || !crypto.timingSafeEqual(given, expect)) return null;
+    const parts = String(token || '').split('.');
+    if (parts.length !== 2) return null;
+
+    const [body, sig] = parts;
+    if (
+      !body ||
+      !sig ||
+      !/^[A-Za-z0-9_-]+$/.test(body) ||
+      !/^[A-Za-z0-9_-]+$/.test(sig)
+    ) return null;
+
     try {
-      const p = JSON.parse(Buffer.from(body, 'base64url').toString('utf8'));
-      return p.exp && p.exp > Date.now() / 1000 ? p : null;
-    } catch { return null; }
+      const bodyBytes = Buffer.from(body, 'base64url');
+      const given = Buffer.from(sig, 'base64url');
+
+      // Reject alternate/non-canonical Base64URL encodings.
+      if (
+        bodyBytes.toString('base64url') !== body ||
+        given.toString('base64url') !== sig
+      ) return null;
+
+      const expect = crypto.createHmac('sha256', this.signKey)
+        .update(body)
+        .digest();
+
+      if (
+        given.length !== expect.length ||
+        !crypto.timingSafeEqual(given, expect)
+      ) return null;
+
+      const p = JSON.parse(bodyBytes.toString('utf8'));
+
+      if (
+        !p ||
+        typeof p !== 'object' ||
+        Array.isArray(p) ||
+        typeof p.exp !== 'number' ||
+        !Number.isFinite(p.exp) ||
+        p.exp <= Date.now() / 1000
+      ) return null;
+
+      return p;
+    } catch {
+      return null;
+    }
   }
 }

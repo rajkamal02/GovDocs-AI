@@ -9,3 +9,6 @@ backend/data/*
 
 .vercel
 .env*
+
+# AutoClaw KDream data
+.autoclaw/

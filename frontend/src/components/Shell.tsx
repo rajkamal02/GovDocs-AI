@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import clsx from 'clsx';
-import { UserBadge, CLERK_ENABLED } from '@/lib/auth';
+import { UserBadge, ProfileControl } from '@/lib/auth';
 
 const NAV = [
   { href: '/dashboard', icon: '📊', label: 'Dashboard' }, { href: '/vault', icon: '🗂️', label: 'My Documents' }, { href: '/upload', icon: '⬆️', label: 'Upload Center' },
@@ -34,6 +34,25 @@ const Logo = () => (
   </Link>
 );
 
+function ThemeToggle() {
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        const dark = !document.documentElement.classList.contains('dark');
+        document.documentElement.classList.toggle('dark', dark);
+        localStorage.setItem('govdocs-theme', dark ? 'dark' : 'light');
+      }}
+      aria-label="Toggle light and dark mode"
+      title="Toggle light and dark mode"
+      className="grid h-10 w-10 place-items-center rounded-xl border border-slate-200 bg-white text-lg transition hover:bg-slate-50"
+    >
+      <span className="theme-icon-sun" aria-hidden="true">☀</span>
+      <span className="theme-icon-moon" aria-hidden="true">☾</span>
+    </button>
+  );
+}
+
 export function Shell({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const path = usePathname();
@@ -42,12 +61,17 @@ export function Shell({ children }: { children: React.ReactNode }) {
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-slate-200 bg-white p-4 lg:flex">
         <div className="mb-6 px-2 pt-1"><Logo /></div>
         <div className="flex-1 overflow-y-auto"><Links /></div>
-        <div className="mt-3 flex items-center gap-3 rounded-xl bg-slate-50 p-3"><UserBadge /><div className="text-xs"><div className="font-semibold">{CLERK_ENABLED ? 'My account' : 'Local mode'}</div><div className="text-slate-500">{CLERK_ENABLED ? 'Secure session' : 'No login needed'}</div></div></div>
+        <div className="mt-3 flex items-center gap-3 rounded-xl bg-slate-50 p-3"><UserBadge /><div className="text-xs"><div className="font-semibold">My account</div><div className="text-slate-500">Email + Password</div></div></div>
       </aside>
 
-      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-slate-200 bg-white/95 px-4 backdrop-blur lg:hidden">
-        <Logo />
-        <div className="flex items-center gap-2"><UserBadge /><button onClick={() => setOpen(true)} aria-label="Menu" className="rounded-lg p-2 text-xl hover:bg-slate-100">☰</button></div>
+      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-slate-200 bg-white/95 px-4 backdrop-blur sm:px-6 lg:ml-64 lg:px-10">
+        <div className="lg:hidden"><Logo /></div>
+        <div className="hidden text-sm font-semibold text-slate-500 lg:block">Your document workspace</div>
+        <div className="ml-auto flex items-center gap-2 sm:gap-3">
+          <ThemeToggle />
+          <ProfileControl />
+          <button onClick={() => setOpen(true)} aria-label="Menu" className="rounded-lg p-2 text-xl hover:bg-slate-100 lg:hidden">☰</button>
+        </div>
       </header>
       {open && (
         <div className="fixed inset-0 z-50 lg:hidden" onClick={() => setOpen(false)}>

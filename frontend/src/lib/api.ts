@@ -12,7 +12,7 @@ export async function request<T = any>(path: string, o: { method?: string; body?
   if (o.form) body = o.form; else if (o.body !== undefined) { headers['Content-Type'] = 'application/json'; body = JSON.stringify(o.body); }
   let res: Response;
   try { res = await fetch(API + path, { method: o.method || 'GET', headers, body, cache: 'no-store' }); }
-  catch { throw new Error('Cannot reach the server. Is the backend running on port 4000?'); }
+  catch { throw new Error('Cannot reach the GovDocs backend. Check that the configured API server is running.'); }
   const text = await res.text();
   let j: any = null; try { j = text ? JSON.parse(text) : null; } catch { /* not json */ }
   if (!res.ok) throw new Error(msg(j, res.status));

@@ -4,13 +4,13 @@ import Link from 'next/link';
 import { Card, ErrorBox, Loading, PageHeader, Empty } from '@/components/ui';
 import { PreviewModal, SmartDownload, ShareDialog, Thumb, useDocs } from '@/components/shared';
 import { useQuery } from '@/lib/hooks';
-import type { Activity, Doc } from '@/lib/types';
+import type { Activity, Doc, Folder } from '@/lib/types';
 import { ago, bytes, catOf } from '@/lib/util';
 
 const ICON: Record<string, string> = { upload: '⬆️', download: '⬇️', generate: '⚡', package: '📦', share: '🔗', ai: '🤖', delete: '🗑️' };
 
 export default function Dashboard() {
-  const stats = useQuery<any>('/account/stats'), docs = useDocs(), acts = useQuery<Activity[]>('/activity?limit=8'), me = useQuery<any>('/account/me');
+  const stats = useQuery<any>('/account/stats'), docs = useDocs(), folders = useQuery<Folder[]>('/folders'), acts = useQuery<Activity[]>('/activity?limit=8'), me = useQuery<any>('/account/me');
   const [prev, setPrev] = useState<Doc | null>(null), [dl, setDl] = useState<Doc | null>(null), [share, setShare] = useState<Doc | null>(null);
   if (stats.error) return <ErrorBox text={stats.error} retry={stats.reload} />;
   if (stats.loading || !stats.data) return <Loading />;
@@ -27,6 +27,16 @@ export default function Dashboard() {
         {[['/upload', '⬆️', 'Upload documents', 'bg-brand-50 text-brand-700'], ['/presets', '🎯', 'Govt presets', 'bg-violet-50 text-violet-700'], ['/ai-tools', '🤖', 'AI tools', 'bg-emerald-50 text-emerald-700'], ['/packages', '📦', 'Build ready ZIP', 'bg-orange-50 text-orange-700']].map(([h, i, t, c]) =>
           <Link key={h} href={h} className={`rounded-2xl p-4 text-center font-semibold transition hover:-translate-y-0.5 hover:shadow-md ${c}`}><div className="mb-1 text-3xl">{i}</div><div className="text-sm">{t}</div></Link>)}
       </div>
+      <section className="mb-6">
+        <div className="mb-3 flex items-center justify-between"><h2 className="font-display text-lg font-bold">My folders</h2><Link href="/vault" className="text-sm font-semibold text-brand-700">Manage folders →</Link></div>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+          {(folders.data || []).slice(0, 5).map((folder) => (
+            <Link key={folder.id} href={`/vault?folderId=${encodeURIComponent(folder.id)}`} className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-brand-200 hover:shadow-sm">
+              <span className="text-2xl">{folder.icon || '📁'}</span><span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold">{folder.name}</span><span className="text-xs text-slate-500">{folder.count} documents</span></span>
+            </Link>
+          ))}
+        </div>
+      </section>
       <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
         <div>
           <div className="mb-3 flex items-center justify-between"><h2 className="font-display text-lg font-bold">Recent documents</h2><Link href="/vault" className="text-sm font-semibold text-brand-700">View all →</Link></div>

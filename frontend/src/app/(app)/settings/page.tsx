@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { Button, Card, ErrorBox, Loading, PageHeader } from '@/components/ui';
 import { useApi, useQuery } from '@/lib/hooks';
@@ -10,8 +10,14 @@ const Row = ({ k, v, ok }: { k: string; v: string; ok?: boolean }) => <div class
 
 export default function Settings() {
   const api = useApi(), me = useQuery<any>('/account/me'), stats = useQuery<any>('/account/stats'), [health, setHealth] = useState<any>(null), [busy, setBusy] = useState('');
-  const loadHealth = async () => { try { setHealth(await (await fetch(API + '/health')).json()); } catch { setHealth({ error: true }); } };
-  if (!health) loadHealth();
+  useEffect(() => {
+    let cancelled = false;
+    fetch(API + '/health')
+      .then((res) => res.json())
+      .then((value) => { if (!cancelled) setHealth(value); })
+      .catch(() => { if (!cancelled) setHealth({ error: true }); });
+    return () => { cancelled = true; };
+  }, []);
   if (stats.error) return <ErrorBox text={stats.error} retry={stats.reload} />;
   if (stats.loading || !stats.data) return <Loading />;
   const s = stats.data, h = health || {};
@@ -43,7 +49,7 @@ export default function Settings() {
         </Card>
         <Card className="p-5 lg:col-span-2">
           <h2 className="mb-3 font-display font-bold">Your data</h2>
-          <div className="flex flex-wrap gap-2"><Button variant="secondary" loading={busy === 'export'} onClick={exportAll}>📦 Export everything (ZIP)</Button><Button variant="danger" onClick={wipe}>🗑️ Delete all documents</Button><Button variant="danger" onClick={kill}>❌ Delete my account data</Button></div>
+          <div className="flex flex-wrap gap-2"><Button variant="secondary" loading={busy === 'export'} onClick={exportAll}>≡ƒôª Export everything (ZIP)</Button><Button variant="danger" onClick={wipe}>≡ƒùæ∩╕Å Delete all documents</Button><Button variant="danger" onClick={kill}>Γ¥î Delete my account data</Button></div>
         </Card>
       </div>
     </>

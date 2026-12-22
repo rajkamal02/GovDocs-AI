@@ -1,74 +1,134 @@
-import { CanActivate, ExecutionContext, Injectable, SetMetadata, UnauthorizedException, createParamDecorator } from '@nestjs/common';
+import {
+  CanActivate,
+  ExecutionContext,
+  Injectable,
+  SetMetadata,
+  UnauthorizedException,
+  createParamDecorator,
+} from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { createClerkClient, verifyToken } from '@clerk/backend';
+import { verifyToken } from '@clerk/backend';
 import { config } from '../config';
-import { Folder, User } from '../entities';
+import { User } from '../entities';
+import { CryptoService } from './crypto.service';
 
 export const Public = () => SetMetadata('isPublic', true);
-export const CurrentUser = createParamDecorator((_d, ctx: ExecutionContext) => ctx.switchToHttp().getRequest().user as User);
 
-export const DEFAULT_FOLDERS = [
-  { name: 'Photos', icon: '📸' }, { name: 'Signatures', icon: '✍️' }, { name: 'Identity', icon: '🪪' },
-  { name: 'Certificates', icon: '🎓' }, { name: 'Resume', icon: '📄' },
-];
+export const CurrentUser = createParamDecorator(
+  (_data, ctx: ExecutionContext) =>
+    ctx.switchToHttp().getRequest().user as User,
+);
 
 @Injectable()
 export class AuthGuard implements CanActivate {
-  private cache = new Map<string, Promise<User>>();
-  private clerk = config.clerkSecret ? createClerkClient({ secretKey: config.clerkSecret }) : null;
-
   constructor(
-    private reflector: Reflector,
-    @InjectRepository(User) private users: Repository<User>,
-    @InjectRepository(Folder) private folders: Repository<Folder>,
+    private readonly reflector: Reflector,
+    @InjectRepository(User)
+    private readonly users: Repository<User>,
+    private readonly crypto: CryptoService,
   ) {}
 
   async canActivate(ctx: ExecutionContext): Promise<boolean> {
-    if (this.reflector.getAllAndOverride<boolean>('isPublic', [ctx.getHandler(), ctx.getClass()])) return true;
-    const req = ctx.switchToHttp().getRequest();
-    const header: string = req.headers.authorization || '';
-    const token = header.startsWith('Bearer ') ? header.slice(7) : '';
+    const isPublic = this.reflector.getAllAndOverride<boolean>(
+      'isPublic',
+      [ctx.getHandler(), ctx.getClass()],
+    );
 
-    let clerkId: string;
-    if (config.clerkSecret) {
-      if (!token) throw new UnauthorizedException('Please sign in.');
-      try {
-        const payload: any = await verifyToken(token, { secretKey: config.clerkSecret });
-        clerkId = payload.sub;
-      } catch { throw new UnauthorizedException('Session expired. Please sign in again.'); }
-    } else {
-      clerkId = 'dev-user'; // dev mode only (blocked in production by assertConfig)
+    if (isPublic) return true;
+
+    const req = ctx.switchToHttp().getRequest();
+    const header = String(req.headers.authorization || '');
+
+    if (!header.startsWith('Bearer ')) {
+      throw new UnauthorizedException('Please sign in.');
     }
-    req.user = await this.getUser(clerkId);
+
+    const token = header.slice(7).trim();
+
+    if (!token) {
+      throw new UnauthorizedException('Please sign in.');
+    }
+
+    const segments = token.split('.');
+    let user: User | null = null;
+
+    // Legacy Clerk JWTs contain three segments.
+    if (segments.length === 3 && segments.every(Boolean)) {
+      if (!config.clerkSecret) {
+        throw new UnauthorizedException(
+          'Session expired. Please sign in again.',
+        );
+      }
+
+      let clerkSubject: string;
+
+      try {
+        const payload = await verifyToken(token, {
+          secretKey: config.clerkSecret,
+        });
+
+        if (typeof payload.sub !== 'string' || !payload.sub.trim()) {
+          throw new Error('Missing Clerk subject');
+        }
+
+        clerkSubject = payload.sub;
+      } catch {
+        throw new UnauthorizedException(
+          'Session expired. Please sign in again.',
+        );
+      }
+
+      // Database failures must propagate as server errors, not 401.
+      // Resolve only by the original immutable Clerk identifier.
+      // Never link accounts by email.
+      user = await this.users.findOne({
+        where: { clerkId: clerkSubject },
+      });
+
+      if (!user) {
+        throw new UnauthorizedException(
+          'Account not found. Please sign in again.',
+        );
+      }
+    } else if (segments.length === 2 && segments.every(Boolean)) {
+      // New email/password sessions use the application's signed token.
+      const payload = this.crypto.verify(token);
+
+      if (
+        !payload ||
+        payload.typ !== 'session' ||
+        typeof payload.sub !== 'string' ||
+        !payload.sub ||
+        typeof payload.uid !== 'string' ||
+        payload.uid !== payload.sub
+      ) {
+        throw new UnauthorizedException(
+          'Session expired. Please sign in again.',
+        );
+      }
+
+      user = await this.users.findOne({
+        where: { id: payload.sub },
+      });
+
+      if (!user) {
+        throw new UnauthorizedException(
+          'Account not found. Please sign in again.',
+        );
+      }
+    } else {
+      throw new UnauthorizedException(
+        'Session expired. Please sign in again.',
+      );
+    }
+
+    req.user = user;
     return true;
   }
 
-  forget(clerkId: string) { this.cache.delete(clerkId); }
-
-  private getUser(clerkId: string): Promise<User> {
-    let p = this.cache.get(clerkId);
-    if (!p) {
-      p = this.loadOrCreate(clerkId).catch((e) => { this.cache.delete(clerkId); throw e; });
-      this.cache.set(clerkId, p);
-    }
-    return p;
-  }
-
-  private async loadOrCreate(clerkId: string): Promise<User> {
-    let u = await this.users.findOne({ where: { clerkId } });
-    if (u) return u;
-    let email: string | null = null, name: string | null = clerkId === 'dev-user' ? 'You (dev mode)' : null;
-    if (this.clerk && clerkId !== 'dev-user') {
-      try {
-        const cu = await this.clerk.users.getUser(clerkId);
-        email = cu.emailAddresses?.[0]?.emailAddress || null;
-        name = [cu.firstName, cu.lastName].filter(Boolean).join(' ') || null;
-      } catch { /* profile is optional */ }
-    }
-    u = await this.users.save(this.users.create({ clerkId, email, name }));
-    await this.folders.save(DEFAULT_FOLDERS.map((f) => this.folders.create({ ...f, userId: u!.id })));
-    return u;
-  }
+  // No authentication cache is used, so deleted accounts cannot
+  // remain accessible through a stale cached user object.
+  forget(_userId: string): void {}
 }

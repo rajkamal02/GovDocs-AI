@@ -6,9 +6,11 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { config } from './config';
 import { ENTITIES } from './entities';
 import { CryptoService } from './common/crypto.service';
+import { MailService } from './mail.service';
 import { StorageService } from './common/storage.service';
 import { ActivityService } from './common/activity.service';
 import { AuthGuard } from './common/auth';
+import { AuthController } from './auth.controller';
 import { FilesController } from './files/files.controller';
 import { FilesService } from './files/files.service';
 import { DocumentsController } from './documents/documents.controller';
@@ -29,9 +31,9 @@ const db: any = config.db.type === 'postgres'
 
 @Module({
   imports: [TypeOrmModule.forRoot(db), TypeOrmModule.forFeature(ENTITIES), ScheduleModule.forRoot(), ThrottlerModule.forRoot([{ ttl: 60000, limit: 300 }])],
-  controllers: [FilesController, DocumentsController, ProcessingController, PackagesController, ShareController, FoldersController, PresetsController, ActivityController, AccountController, HealthController],
+  controllers: [AuthController, FilesController, DocumentsController, ProcessingController, PackagesController, ShareController, FoldersController, PresetsController, ActivityController, AccountController, HealthController],
   providers: [
-    CryptoService, StorageService, ActivityService, FilesService, AiService, OcrService, DocumentsService, ProcessingService, PackagesService, ShareService, AuthGuard,
+    CryptoService, MailService, StorageService, ActivityService, FilesService, AiService, OcrService, DocumentsService, ProcessingService, PackagesService, ShareService, AuthGuard,
     { provide: APP_GUARD, useClass: ThrottlerGuard },
     { provide: APP_GUARD, useExisting: AuthGuard },
   ],

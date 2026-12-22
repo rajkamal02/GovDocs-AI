@@ -1,0 +1,6 @@
+﻿.env*
+**/*.log
+**/*.backup-*
+node_modules
+.next
+*.tsbuildinfo

@@ -1,2 +1,7 @@
 /** @type {import('next').NextConfig} */
-export default { reactStrictMode: true, eslint: { ignoreDuringBuilds: true }, typescript: { ignoreBuildErrors: false } };
+export default {
+  reactStrictMode: true,
+  eslint: { ignoreDuringBuilds: true },
+  typescript: { ignoreBuildErrors: false },
+  outputFileTracingRoot: process.cwd(),
+};

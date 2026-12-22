@@ -1,19 +1,46 @@
 import type { Metadata, Viewport } from 'next';
 import { ClerkProvider } from '@clerk/nextjs';
 import { Toaster } from 'sonner';
+import { AuthProvider, ClerkSessionBridge } from '@/lib/auth';
 import './globals.css';
 
-export const metadata: Metadata = { title: 'GovDocs AI - Government-ready documents', description: 'Store your documents securely and get them in the exact size, format and dimensions government portals ask for.' };
-export const viewport: Viewport = { width: 'device-width', initialScale: 1 };
+export const metadata: Metadata = {
+  title: 'GovDocs AI',
+  description: 'Secure document management and AI workspace.',
+};
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
-  const tree = (
-    <html lang="en">
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+};
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const hasClerk = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
+
+  const content = (
+    <AuthProvider>
+      {hasClerk ? <ClerkSessionBridge /> : null}
+      {children}
+      <Toaster position="top-center" richColors closeButton />
+    </AuthProvider>
+  );
+
+  return (
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var t=localStorage.getItem('govdocs-theme');var d=t?t==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.classList.toggle('dark',d)}catch(_){}})()`,
+          }}
+        />
+      </head>
       <body>
-        {children}
-        <Toaster position="top-center" richColors closeButton />
+        {hasClerk ? <ClerkProvider>{content}</ClerkProvider> : content}
       </body>
     </html>
   );
-  return process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY ? <ClerkProvider>{tree}</ClerkProvider> : tree;
 }

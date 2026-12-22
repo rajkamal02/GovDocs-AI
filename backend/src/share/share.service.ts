@@ -32,7 +32,7 @@ export class ShareService {
   async list(userId: string) { return (await this.repo.find({ where: { userId }, order: { createdAt: 'DESC' } })).map((l) => this.dto(l)); }
 
   async create(userId: string, b: any) {
-    const link = this.repo.create({ userId, token: randomBytes(9).toString('base64url'), views: 0, downloads: 0, revoked: false, settings: null, recipe: null, documentId: null, passwordHash: null, expiresAt: null, viewLimit: null });
+    const link = this.repo.create({ userId, token: randomBytes(32).toString('base64url'), views: 0, downloads: 0, revoked: false, settings: null, recipe: null, documentId: null, passwordHash: null, expiresAt: null, viewLimit: null });
     if (b.recipe) {
       const r = b.recipe;
       await this.pkgs.resolve(userId, r); // validates preset/slots
@@ -52,8 +52,10 @@ export class ShareService {
     const limit = toNum(b.viewLimit, 1, 10000);
     if (limit) link.viewLimit = Math.round(limit);
     if (typeof b.password === 'string' && b.password) {
-      if (b.password.length < 4) throw new BadRequestException('Password must be at least 4 characters.');
-      link.passwordHash = await bcrypt.hash(b.password, 10);
+      const passwordBytes = Buffer.byteLength(b.password, 'utf8');
+      if (passwordBytes < 10) throw new BadRequestException('Password must be at least 10 UTF-8 bytes.');
+      if (passwordBytes > 72) throw new BadRequestException('Password must not exceed 72 UTF-8 bytes.');
+      link.passwordHash = await bcrypt.hash(b.password, 12);
     }
     const saved = await this.repo.save(link);
     await this.activity.log(userId, 'share', `Created share link "${saved.label}"`);
@@ -69,7 +71,9 @@ export class ShareService {
   async remove(userId: string, id: string) { await this.repo.delete({ id, userId }); return { ok: true }; }
 
   private async byToken(token: string) {
-    const l = await this.repo.findOne({ where: { token: String(token).slice(0, 40) } });
+    const value = String(token);
+    if (!/^[A-Za-z0-9_-]{12,64}$/.test(value)) throw new NotFoundException('This link does not exist.');
+    const l = await this.repo.findOne({ where: { token: value } });
     if (!l) throw new NotFoundException('This link does not exist.');
     return l;
   }
@@ -87,20 +91,50 @@ export class ShareService {
     if (s !== 'active') throw new ForbiddenException(s === 'limit' ? 'This link reached its download limit.' : `This link is ${s}.`);
     if (l.passwordHash && !(await bcrypt.compare(String(password || ''), l.passwordHash))) throw new ForbiddenException('Wrong password.');
     let url: string, name: string;
+    let tempId: string | null = null;
     if (l.targetType === 'document') {
       const d = await this.docs.get(l.userId, l.documentId!);
       if (l.settings && Object.keys(l.settings).length) {
         const c = await this.proc.convert(await this.docs.buffer(l.userId, d), d.mimeType, l.settings, baseName(d.originalName));
         const t = await this.files.createTemp(l.userId, c.buffer, c.name, c.mime, 10);
-        url = t.url; name = c.name;
+        url = t.url; name = c.name; tempId = t.id;
       } else { url = this.files.docUrl(l.userId, d.id, 300); name = d.originalName; }
     } else {
       const { buffer, zipName } = await this.pkgs.buildZip(l.userId, { presetId: l.recipe.presetId || undefined, slots: l.recipe.slots, items: l.recipe.items, name: l.label });
       const t = await this.files.createTemp(l.userId, buffer, zipName, 'application/zip', 10);
-      url = t.url; name = zipName;
+      url = t.url; name = zipName; tempId = t.id;
     }
-    l.downloads++; await this.repo.save(l);
-    await this.activity.log(l.userId, 'share', `Someone downloaded "${l.label}" from a share link`);
+    const cleanupTemp = async () => {
+      if (!tempId) return;
+      const temp = await this.files.getTempBuffer(l.userId, tempId);
+      if (temp) await this.files.removeTemp(temp.row);
+    };
+
+    let updated;
+    try {
+      updated = await this.repo.createQueryBuilder()
+        .update(ShareLink)
+        .set({ downloads: () => '"downloads" + 1' })
+        .where('"id" = :id', { id: l.id })
+        .andWhere('"revoked" = false')
+        .andWhere('("expiresAt" IS NULL OR "expiresAt" > :now)', { now: Date.now() })
+        .andWhere('("viewLimit" IS NULL OR "downloads" < "viewLimit")')
+        .execute();
+    } catch (error) {
+      await cleanupTemp();
+      throw error;
+    }
+
+    if (!updated.affected) {
+      await cleanupTemp();
+      throw new ForbiddenException('This link is no longer available or has reached its download limit.');
+    }
+
+    try {
+      await this.activity.log(l.userId, 'share', `Someone downloaded "${l.label}" from a share link`);
+    } catch {
+      console.error('[share] Failed to record download activity');
+    }
     return { url: `${url}?dl=1`, name };
   }
 }

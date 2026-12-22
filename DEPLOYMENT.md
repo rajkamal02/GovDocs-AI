@@ -38,7 +38,7 @@ Output ko **password manager mein save karein**. Ye kho gayi to saari stored fil
 **Neon** ya **Supabase** par project banayein, connection string copy karein.
 - Neon: string mein `sslmode=require` hota hai, theek hai.
 - Supabase: "Connect" mein **Session pooler** wali string lein. Direct connection kuch hosts par `ENETUNREACH` (IPv6) deti hai.
-Tables pehli baar API chalne par **apne aap** ban jaate hain.
+Development mein tables pehli baar API chalne par **apne aap** ban jaate hain. Production mein schema sync default se band hai (`DB_SYNC=false`), taaki deploy par database schema apne-aap na badle. Production schema ko deploy se pehle approved database change ke roop mein provision/update karein.
 
 ## A2. File storage (koi ek)
 **Cloudflare R2:** R2 -> Create bucket (private rehne dein) -> "Manage API tokens" -> *Object Read & Write* token banayein. Aapko ye milega: Access Key ID, Secret, aur S3 endpoint `https://<account-id>.r2.cloudflarestorage.com`.
@@ -63,7 +63,8 @@ Test ke liye development keys chalti hain. Asli production instance ke liye Cler
 | `FRONTEND_URL` | Vercel ka URL (A5 ke baad) |
 | `CORS_ORIGIN` | Vercel ka URL (same, **exact**) |
 | `DATABASE_URL` | A1 ki string |
-| `CLERK_SECRET_KEY` | `sk_...` |
+| `DB_SYNC` | `false` (production schema changes are managed separately) |
+| `CLERK_SECRET_KEY` | `sk_live_...` from the same Clerk instance as the frontend publishable key |
 | `ENCRYPTION_KEY` | Step 1 ki key |
 | `AWS_S3_BUCKET`, `AWS_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | A2 se (R2 ho to `S3_ENDPOINT` bhi) |
 
@@ -75,9 +76,9 @@ Railway/Fly bhi chalenge: `railway.json` aur `backend/fly.toml` diye gaye hain.
 2. **Root Directory = `frontend`**.
 3. Environment Variables (build se **pehle**):
    - `NEXT_PUBLIC_API_URL` = `https://<api-url>/api`
-   - `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` = `pk_...`
-   - `CLERK_SECRET_KEY` = `sk_...`
+   - `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` = `pk_live_...`
    - `NEXT_PUBLIC_CLERK_SIGN_IN_URL=/sign-in`, `NEXT_PUBLIC_CLERK_SIGN_UP_URL=/sign-up`
+   - Set `CLERK_SECRET_KEY=sk_live_...` only on Render, from the same Clerk instance
 4. Deploy. Phir Vercel ka URL copy karke Render mein `FRONTEND_URL` aur `CORS_ORIGIN` mein daalein aur API **redeploy** karein.
 
 > `NEXT_PUBLIC_*` badalne par Vercel mein **Redeploy** zaroori hai (ye build ke waqt baked hote hain).
@@ -135,4 +136,4 @@ Code badal kar `git push` karein. Render aur Vercel khud dobara deploy karte hai
 
 ## Jo yahan test nahi ho paaya
 Docker images, Render/Vercel/Fly/Railway/VPS configs mere sandbox mein **run nahi** kiye gaye (Docker aur aapke accounts nahi the). Ye standard format mein likhe hain aur sirf syntax check hua hai. **Pehle deploy mein ek-do chhote issues aa sakte hain**, error text bhejein to theek kiya ja sakta hai.
-Code khud (backend 46/46 tests, frontend production build) test ho chuka hai.
+Is repository mein automated test suite checked in nahi hai. Is checkout ke build aur synthetic local smoke-test results [BUILD_AND_RUNTIME_REPORT.md](BUILD_AND_RUNTIME_REPORT.md) aur [FEATURE_TEST_REPORT.md](FEATURE_TEST_REPORT.md) mein darj hain.

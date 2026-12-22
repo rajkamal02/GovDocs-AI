@@ -3,7 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
 import JSZip from 'jszip';
 import { AuthGuard, CurrentUser, Public } from '../common/auth';
-import { Activity, CustomPreset, Document, Folder, ShareLink, TempFile, User } from '../entities';
+import { Activity, CustomPreset, Document, Folder, ShareLink, TempFile, User, UserCredential } from '../entities';
 import { config } from '../config';
 import { PRESETS } from '../presets/presets.data';
 import { normSlots } from '../packages/packages.service';
@@ -74,10 +74,19 @@ export class AccountController {
     @InjectRepository(Folder) private folders: Repository<Folder>, @InjectRepository(Activity) private acts: Repository<Activity>,
     @InjectRepository(ShareLink) private shares: Repository<ShareLink>, @InjectRepository(CustomPreset) private presets: Repository<CustomPreset>,
     @InjectRepository(TempFile) private temps: Repository<TempFile>,
+    @InjectRepository(UserCredential) private credentials: Repository<UserCredential>,
     private storage: StorageService, private files: FilesService, private activity: ActivityService, private guard: AuthGuard,
   ) {}
 
-  @Get('me') me(@CurrentUser() u: User) { return { id: u.id, email: u.email, name: u.name, devMode: !config.clerkSecret }; }
+  @Get('me') me(@CurrentUser() u: User) {
+    return {
+      id: u.id,
+      email: u.email,
+      name: u.name,
+      authMode: u.clerkId?.startsWith('password:') ? 'email-password' : 'clerk',
+      devMode: false,
+    };
+  }
 
   @Get('stats') async stats(@CurrentUser() u: User) {
     const rows = await this.docs.find({ where: { userId: u.id }, select: ['id', 'category', 'size'] });
@@ -120,7 +129,8 @@ export class AccountController {
     await this.wipeDocs(u.id);
     for (const t of await this.temps.find({ where: { userId: u.id } })) await this.files.removeTemp(t);
     await this.acts.delete({ userId: u.id }); await this.presets.delete({ userId: u.id }); await this.folders.delete({ userId: u.id });
-    await this.users.delete({ id: u.id }); this.guard.forget(u.clerkId);
+    await this.credentials.delete({ userId: u.id });
+    await this.users.delete({ id: u.id }); this.guard.forget(u.id);
     return { ok: true };
   }
 }
@@ -131,7 +141,7 @@ export class HealthController {
   @Public() @Get() async health() {
     return {
       ok: true, db: config.db.type === 'postgres' ? 'PostgreSQL' : 'Local file (sql.js)', storage: this.storage.driver === 's3' ? 'AWS S3 (encrypted)' : 'Local disk (encrypted)',
-      auth: config.clerkSecret ? 'Clerk' : 'Dev mode (no login)', ghostscript: await hasGhostscript(), libreoffice: await hasLibreOffice(),
+      auth: 'Email + Password', ghostscript: await hasGhostscript(), libreoffice: await hasLibreOffice(),
       ai: this.ai.enabled, aiImages: this.ai.imagesEnabled, ocrLangs: config.ocrLangs, maxFileMB: config.maxFileMB, tempTtlMinutes: config.tempTtlMin,
     };
   }

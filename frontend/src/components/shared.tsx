@@ -144,6 +144,11 @@ export function ShareDialog({ target, onClose }: { target: { documentId?: string
   const [busy, setBusy] = useState(false), [link, setLink] = useState('');
   const doc = docs.find((d) => d.id === documentId);
   const create = async () => {
+    const passwordBytes = new TextEncoder().encode(pw).length;
+    if (pw && (passwordBytes < 10 || passwordBytes > 72)) {
+      toast.error('Share password must be 10?72 UTF-8 bytes.');
+      return;
+    }
     setBusy(true);
     try {
       const body: any = { expiryHours: exp === 'never' ? undefined : Number(exp), password: pw || undefined, viewLimit: num(limit) };
@@ -178,7 +183,7 @@ export function ShareDialog({ target, onClose }: { target: { documentId?: string
             <Field label="Expires after"><Select value={exp} onChange={(e) => setExp(e.target.value)}><option value="1">1 hour</option><option value="24">24 hours</option><option value="168">7 days</option><option value="720">30 days</option><option value="never">Never</option></Select></Field>
             <Field label="Max downloads"><Input inputMode="numeric" value={limit} onChange={(e) => setLimit(e.target.value)} placeholder="no limit" /></Field>
           </div>
-          <Field label="Password (optional)"><Input type="password" value={pw} onChange={(e) => setPw(e.target.value)} placeholder="min 4 characters" autoComplete="new-password" /></Field>
+          <Field label="Password (optional)"><Input type="password" value={pw} onChange={(e) => setPw(e.target.value)} placeholder="10?72 UTF-8 bytes" autoComplete="new-password" /></Field>
           <Button className="w-full" size="lg" loading={busy} disabled={!target.recipe && !documentId} onClick={create}>🔗 Create link</Button>
         </div>
       )}

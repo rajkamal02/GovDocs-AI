@@ -20,9 +20,17 @@ export const config = {
     url: e.DATABASE_URL || '',
     ssl: e.DB_SSL === 'true',
     file: path.resolve(e.SQLITE_FILE || path.join(dataDir, 'govdocs.sqlite')),
-    sync: e.DB_SYNC !== 'false',
+    sync: e.DB_SYNC === 'true' || (e.NODE_ENV !== 'production' && e.DB_SYNC !== 'false'),
   },
   clerkSecret: e.CLERK_SECRET_KEY || '',
+  smtp: {
+    host: e.SMTP_HOST || '',
+    port: num(e.SMTP_PORT, 587),
+    secure: e.SMTP_SECURE === 'true',
+    user: e.SMTP_USER || '',
+    password: e.SMTP_PASSWORD || '',
+    from: e.SMTP_FROM || '',
+  },
   storage: {
     dir: path.resolve(e.STORAGE_DIR || path.join(dataDir, 'storage')),
     bucket: e.AWS_S3_BUCKET || '',
@@ -48,6 +56,7 @@ export function assertConfig() {
   if (!config.isProd) return;
   const missing: string[] = [];
   if (!config.clerkSecret) missing.push('CLERK_SECRET_KEY');
+  else if (!config.clerkSecret.startsWith('sk_live_')) missing.push('CLERK_SECRET_KEY (must be a live production key)');
   if ((e.ENCRYPTION_KEY || '').length < 32) missing.push('ENCRYPTION_KEY (32+ characters)');
   if (!e.PUBLIC_API_URL) missing.push('PUBLIC_API_URL (the https URL of this API)');
   if (!e.FRONTEND_URL) missing.push('FRONTEND_URL (the https URL of your website)');

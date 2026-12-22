@@ -6,6 +6,7 @@ export class User {
   @Index({ unique: true }) @Column({ type: 'varchar' }) clerkId: string;
   @Column({ type: 'varchar', nullable: true }) email: string | null;
   @Column({ type: 'varchar', nullable: true }) name: string | null;
+  @Column({ type: 'integer', default: 0 }) authVersion: number;
   @CreateDateColumn() createdAt: Date;
 }
 
@@ -89,4 +90,26 @@ export class TempFile {
   @CreateDateColumn() createdAt: Date;
 }
 
-export const ENTITIES = [User, Folder, Document, Activity, ShareLink, CustomPreset, TempFile];
+@Entity('user_credentials')
+export class UserCredential {
+  @PrimaryGeneratedColumn('uuid') id: string;
+  @Index({ unique: true }) @Column({ type: 'varchar' }) email: string;
+  @Index({ unique: true }) @Column({ type: 'varchar' }) userId: string;
+  @Column({ type: 'varchar' }) passwordHash: string;
+  @Column({ type: 'boolean', default: true }) emailVerified: boolean;
+  @CreateDateColumn() createdAt: Date;
+}
+
+@Entity('auth_tokens')
+@Index(['userId', 'purpose'])
+export class AuthToken {
+  @PrimaryGeneratedColumn('uuid') id: string;
+  @Index({ unique: true }) @Column({ type: 'varchar' }) tokenHash: string;
+  @Column({ type: 'varchar' }) userId: string;
+  @Column({ type: 'varchar' }) purpose: string;
+  @Column({ type: 'varchar' }) expiresAt: string;
+  @Column({ type: 'varchar', nullable: true }) usedAt: string | null;
+  @CreateDateColumn() createdAt: Date;
+}
+
+export const ENTITIES = [User, UserCredential, AuthToken, Folder, Document, Activity, ShareLink, CustomPreset, TempFile];
