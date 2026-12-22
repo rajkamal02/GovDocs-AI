@@ -22,19 +22,19 @@ export function ResultCard({ r, onSave, saving }: { r: Result; onSave?: () => vo
   return (
     <div className="space-y-3">
       <div className={`overflow-hidden rounded-xl border border-slate-200 ${isImg ? 'checker' : 'bg-slate-50'}`}>
-        {isImg ? <img src={r.url} alt="Result" className="mx-auto max-h-72 object-contain" /> : <div className="grid h-32 place-items-center text-5xl">{r.mime === 'application/pdf' ? '📕' : '📦'}</div>}
+        {isImg ? <img src={r.url} alt="Result" className="mx-auto max-h-72 object-contain" /> : <div className="grid h-32 place-items-center text-5xl">{r.mime === 'application/pdf' ? '' : ''}</div>}
       </div>
       <div className={`rounded-xl p-3 text-sm ${r.meetsMax && r.meetsMin ? 'bg-emerald-50 text-emerald-800' : 'bg-amber-50 text-amber-800'}`}>
-        <div className="font-semibold">{r.meetsMax && r.meetsMin ? '✅ Ready to upload' : '⚠️ Check the notes below'}</div>
+        <div className="font-semibold">{r.meetsMax && r.meetsMin ? ' Ready to upload' : ' Check the notes below'}</div>
         <div className="mt-0.5 break-all">{r.name} · {bytes(r.size)}{r.width ? ` · ${r.width}×${r.height}px` : ''}</div>
       </div>
-      {r.steps && r.steps.length > 0 && <ul className="space-y-1 rounded-xl bg-slate-50 p-3 text-xs text-slate-600">{r.steps.map((s, i) => <li key={i}>✓ {s}</li>)}</ul>}
-      {r.warnings?.map((w, i) => <div key={i} className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">⚠️ {w}</div>)}
+      {r.steps && r.steps.length > 0 && <ul className="space-y-1 rounded-xl bg-slate-50 p-3 text-xs text-slate-600">{r.steps.map((s, i) => <li key={i}> {s}</li>)}</ul>}
+      {r.warnings?.map((w, i) => <div key={i} className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800"> {w}</div>)}
       <div className="flex flex-wrap gap-2">
         <a href={gone ? undefined : r.url + '?dl=1'} onClick={() => setTimeout(() => setGone(true), 400)} className={`inline-flex flex-1 items-center justify-center rounded-xl px-4 py-2.5 text-sm font-semibold text-white ${gone ? 'bg-slate-300' : 'bg-brand-600 hover:bg-brand-700'}`}>
-          {gone ? 'Downloaded (temp copy deleted)' : '⬇️ Download'}
+          {gone ? 'Downloaded (temp copy deleted)' : '⬇ Download'}
         </a>
-        {onSave && !gone && <Button variant="secondary" onClick={onSave} loading={saving}>💾 Save to vault</Button>}
+        {onSave && !gone && <Button variant="secondary" onClick={onSave} loading={saving}> Save to vault</Button>}
       </div>
       {!gone && <p className="text-[11px] text-slate-400">This is a temporary copy. It is deleted right after download. Your original is untouched.</p>}
     </div>
@@ -97,7 +97,7 @@ export function SmartDownload({ doc, onClose, initial }: { doc: Doc; onClose: ()
         {(isPdf || f.format === 'pdf') && <Toggle on={f.optimizePdf} onChange={(v) => set('optimizePdf', v)} label="Optimize PDF" hint="Compress images inside the PDF to fit the size limit" />}
         <p className="text-xs text-slate-500">Leave any box empty for “no limit”. Quality is chosen automatically to stay inside your size range.</p>
         {res ? <ResultCard r={res} onSave={save} saving={saving} /> : (
-          <Button onClick={generate} loading={busy} size="lg" className="w-full">{busy ? 'Preparing…' : '⚡ Generate ready-to-upload file'}</Button>
+          <Button onClick={generate} loading={busy} size="lg" className="w-full">{busy ? 'Preparing…' : ' Generate ready-to-upload file'}</Button>
         )}
         <div className="flex justify-between border-t border-slate-100 pt-3 text-xs"><button onClick={original} className="font-semibold text-slate-500 hover:text-brand-700">Download original file</button><span className="text-slate-400">Original is never changed</span></div>
       </div>
@@ -117,9 +117,9 @@ export function PreviewModal({ doc, onClose, onSmart, onShare }: { doc: Doc; onC
         {!url ? <div className="grid h-60 place-items-center text-brand-600"><Spinner className="h-6 w-6" /></div>
           : doc.mimeType.startsWith('image/') ? <img src={url} alt={doc.name} className="mx-auto max-h-[55vh] object-contain" />
           : doc.mimeType === 'application/pdf' ? <iframe src={url} title={doc.name} className="h-[55vh] w-full" />
-          : <div className="grid h-48 place-items-center text-center text-sm text-slate-500"><div><div className="mb-2 text-5xl">📝</div>Preview is not available for Word files.<br />Download it to open.</div></div>}
+          : <div className="grid h-48 place-items-center text-center text-sm text-slate-500"><div><div className="mb-2 text-5xl"></div>Preview is not available for Word files.<br />Download it to open.</div></div>}
       </div>
-      <div className="flex flex-wrap gap-2"><Button onClick={onSmart}>⚡ Smart download</Button><Button variant="secondary" onClick={download}>⬇️ Original</Button><Button variant="secondary" onClick={onShare}>🔗 Share</Button></div>
+      <div className="flex flex-wrap gap-2"><Button onClick={onSmart}> Smart download</Button><Button variant="secondary" onClick={download}>⬇ Original</Button><Button variant="secondary" onClick={onShare}> Share</Button></div>
     </Modal>
   );
 }
@@ -167,7 +167,7 @@ export function ShareDialog({ target, onClose }: { target: { documentId?: string
     <Modal title="Create share link" sub={target.label || doc?.name} onClose={onClose}>
       {link ? (
         <div className="space-y-4 text-center">
-          <div className="text-5xl">✅</div><div className="font-display text-lg font-bold">Link ready</div>
+          <div className="text-5xl"></div><div className="font-display text-lg font-bold">Link ready</div>
           <div className="flex items-center gap-2 rounded-xl bg-slate-50 p-3"><span className="min-w-0 flex-1 truncate text-left text-sm text-brand-700">{link}</span><Button size="sm" variant="secondary" onClick={() => { navigator.clipboard.writeText(link); toast.success('Link copied'); }}>Copy</Button></div>
           <Button className="w-full" onClick={onClose}>Done</Button>
         </div>
@@ -184,7 +184,7 @@ export function ShareDialog({ target, onClose }: { target: { documentId?: string
             <Field label="Max downloads"><Input inputMode="numeric" value={limit} onChange={(e) => setLimit(e.target.value)} placeholder="no limit" /></Field>
           </div>
           <Field label="Password (optional)"><Input type="password" value={pw} onChange={(e) => setPw(e.target.value)} placeholder="10?72 UTF-8 bytes" autoComplete="new-password" /></Field>
-          <Button className="w-full" size="lg" loading={busy} disabled={!target.recipe && !documentId} onClick={create}>🔗 Create link</Button>
+          <Button className="w-full" size="lg" loading={busy} disabled={!target.recipe && !documentId} onClick={create}> Create link</Button>
         </div>
       )}
     </Modal>

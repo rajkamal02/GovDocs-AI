@@ -109,9 +109,9 @@ export default function Landing() {
           </div>
 
           <div className="mt-10 flex flex-wrap items-center gap-x-7 gap-y-3 border-t border-white/10 pt-7 text-xs font-medium text-slate-400 sm:text-sm">
-            <span className="flex items-center gap-2"><span className="text-emerald-400">✓</span> Personal workspace</span>
-            <span className="flex items-center gap-2"><span className="text-emerald-400">✓</span> Original files preserved</span>
-            <span className="flex items-center gap-2"><span className="text-emerald-400">✓</span> Exam-focused tools</span>
+            <span className="flex items-center gap-2"><span className="text-emerald-400"></span> Personal workspace</span>
+            <span className="flex items-center gap-2"><span className="text-emerald-400"></span> Original files preserved</span>
+            <span className="flex items-center gap-2"><span className="text-emerald-400"></span> Exam-focused tools</span>
           </div>
         </div>
 
@@ -231,10 +231,10 @@ export default function Landing() {
             <h2 className="mt-4 font-display text-3xl font-bold text-white sm:text-4xl">Your documents deserve a secure home.</h2>
             <p className="mt-4 text-sm leading-7 text-slate-400">Your personal documents are important. GovDocs AI is designed with privacy-focused document handling and controls.</p>
             <ul className="mt-7 space-y-3 text-sm text-slate-300">
-              <li className="flex gap-3"><span className="text-emerald-400">✓</span> Files encrypted with AES-256-GCM before storage.</li>
-              <li className="flex gap-3"><span className="text-emerald-400">✓</span> Original uploads remain unchanged during processing.</li>
-              <li className="flex gap-3"><span className="text-emerald-400">✓</span> Share links can support expiry, passwords and download limits.</li>
-              <li className="flex gap-3"><span className="text-emerald-400">✓</span> AI processing is optional for supported workflows.</li>
+              <li className="flex gap-3"><span className="text-emerald-400"></span> Files encrypted with AES-256-GCM before storage.</li>
+              <li className="flex gap-3"><span className="text-emerald-400"></span> Original uploads remain unchanged during processing.</li>
+              <li className="flex gap-3"><span className="text-emerald-400"></span> Share links can support expiry, passwords and download limits.</li>
+              <li className="flex gap-3"><span className="text-emerald-400"></span> AI processing is optional for supported workflows.</li>
             </ul>
           </div>
           <div className="mx-auto grid h-36 w-36 place-items-center rounded-full border border-blue-300/20 bg-blue-400/[0.06] shadow-[0_0_80px_rgba(59,130,246,0.12)]">

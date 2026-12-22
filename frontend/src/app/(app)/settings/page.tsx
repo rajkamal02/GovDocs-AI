@@ -38,7 +38,7 @@ export default function Settings() {
         </Card>
         <Card className="p-5">
           <h2 className="mb-2 font-display font-bold">Privacy & security</h2>
-          <ul className="space-y-1.5 text-sm text-slate-600"><li>🔒 Files are AES-256-GCM encrypted before they are stored.</li><li>🛡️ Originals are never modified.</li><li>🗑️ Processed copies are deleted right after download (or within {h.tempTtlMinutes || 60} min).</li><li>🔗 Download links are signed and expire quickly.</li><li>🤖 Images are {h.aiImages ? <b className="text-amber-600">sent to AI (turned on)</b> : <b>never sent to any AI</b>}.</li></ul>
+          <ul className="space-y-1.5 text-sm text-slate-600"><li> Files are AES-256-GCM encrypted before they are stored.</li><li> Originals are never modified.</li><li> Processed copies are deleted right after download (or within {h.tempTtlMinutes || 60} min).</li><li> Download links are signed and expire quickly.</li><li> Images are {h.aiImages ? <b className="text-amber-600">sent to AI (turned on)</b> : <b>never sent to any AI</b>}.</li></ul>
         </Card>
         <Card className="p-5">
           <h2 className="mb-2 font-display font-bold">System status</h2>

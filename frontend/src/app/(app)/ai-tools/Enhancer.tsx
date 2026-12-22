@@ -49,7 +49,7 @@ export function Enhancer({ mode }: { mode: 'photo' | 'signature' }) {
             <h2 className="mb-3 font-display font-bold">1. Choose {isPhoto ? 'photo' : 'signature'}</h2>
             {images.length ? <div className="grid max-h-56 grid-cols-3 gap-2 overflow-y-auto">{images.map((d) => <button key={d.id} onClick={() => { setDocId(d.id); setRes(null); }} className={`overflow-hidden rounded-xl border-2 text-left ${docId === d.id ? 'border-brand-600' : 'border-transparent hover:border-brand-200'}`}><Thumb d={d} className="h-20" /><div className="truncate px-1 py-0.5 text-[10px]">{catOf(d.category).icon} {d.name}</div></button>)}</div> : <p className="text-sm text-slate-500">No images in your vault yet.</p>}
             <input ref={ref} type="file" hidden accept="image/*" onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
-            <Button variant="secondary" className="mt-3 w-full" loading={up} onClick={() => ref.current?.click()}>⬆️ Upload a new {isPhoto ? 'photo' : 'signature'}</Button>
+            <Button variant="secondary" className="mt-3 w-full" loading={up} onClick={() => ref.current?.click()}>⬆ Upload a new {isPhoto ? 'photo' : 'signature'}</Button>
           </Card>
           <Card className="space-y-4 p-5">
             <h2 className="font-display font-bold">2. Settings</h2>
@@ -75,12 +75,12 @@ export function Enhancer({ mode }: { mode: 'photo' | 'signature' }) {
               <Toggle on={f.smooth} onChange={(v) => set('smooth', v)} label="Smooth rough edges" />
               <Field label={`Darken ink ${f.darken}%`}><input type="range" min={0} max={100} value={f.darken} onChange={(e) => set('darken', e.target.value)} className="w-full" /></Field>
             </>}
-            <Button size="lg" className="w-full" loading={busy} disabled={!docId} onClick={run}>{isPhoto ? '✨ Make my photo' : '🧹 Clean signature'}</Button>
+            <Button size="lg" className="w-full" loading={busy} disabled={!docId} onClick={run}>{isPhoto ? ' Make my photo' : ' Clean signature'}</Button>
           </Card>
         </div>
         <Card className="h-fit p-5">
           <h2 className="mb-3 font-display font-bold">Result</h2>
-          {!res ? (doc ? <div className="grid grid-cols-2 gap-3"><div><div className="mb-1 text-xs font-semibold text-slate-500">Your file</div><div className="overflow-hidden rounded-xl border border-slate-200"><Thumb d={doc} className="h-48" /></div></div><div className="grid place-items-center rounded-xl bg-slate-50 text-center text-sm text-slate-400"><div>{busy ? 'Working…' : 'Press the button to see the result'}</div></div></div> : <Empty icon={isPhoto ? '📸' : '✍️'} title="Pick a file to start" />)
+          {!res ? (doc ? <div className="grid grid-cols-2 gap-3"><div><div className="mb-1 text-xs font-semibold text-slate-500">Your file</div><div className="overflow-hidden rounded-xl border border-slate-200"><Thumb d={doc} className="h-48" /></div></div><div className="grid place-items-center rounded-xl bg-slate-50 text-center text-sm text-slate-400"><div>{busy ? 'Working…' : 'Press the button to see the result'}</div></div></div> : <Empty icon={isPhoto ? '' : ''} title="Pick a file to start" />)
             : <div className="space-y-3">{res.sourceUrl && <div className="grid grid-cols-2 gap-3"><div><div className="mb-1 text-xs font-semibold text-slate-500">Before</div><div className="grid h-40 place-items-center overflow-hidden rounded-xl border border-slate-200 bg-slate-50"><img src={res.sourceUrl} alt="Before" className="max-h-40 object-contain" /></div></div><div><div className="mb-1 text-xs font-semibold text-emerald-700">After</div><div className={`grid h-40 place-items-center overflow-hidden rounded-xl border border-emerald-200 ${f.transparent ? 'checker' : 'bg-white'}`}><img src={res.url} alt="After" className="max-h-40 object-contain" /></div></div></div>}<ResultCard r={res} onSave={save} saving={saving} /></div>}
         </Card>
       </div>

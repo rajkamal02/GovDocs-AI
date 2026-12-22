@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
@@ -7,9 +7,15 @@ import { UserBadge, ProfileControl } from '@/lib/auth';
 import ThemeToggle from '@/components/ThemeToggle';
 
 const NAV = [
-  { href: '/dashboard', icon: 'ðŸ“Š', label: 'Dashboard' }, { href: '/vault', icon: 'ðŸ—‚ï¸', label: 'My Documents' }, { href: '/upload', icon: 'â¬†ï¸', label: 'Upload Center' },
-  { href: '/presets', icon: 'ðŸŽ¯', label: 'Govt Presets' }, { href: '/packages', icon: 'ðŸ“¦', label: 'Ready Packages' }, { href: '/ai-tools', icon: 'ðŸ¤–', label: 'AI Tools' },
-  { href: '/downloads', icon: 'ðŸ“¥', label: 'Downloads' }, { href: '/share', icon: 'ðŸ”—', label: 'Share Center' }, { href: '/settings', icon: 'âš™ï¸', label: 'Settings' },
+  { href: '/dashboard', icon: '', label: 'Dashboard' },
+  { href: '/vault', icon: '', label: 'My Documents' },
+  { href: '/upload', icon: '', label: 'Upload Center' },
+  { href: '/presets', icon: '', label: 'Govt Presets' },
+  { href: '/packages', icon: '', label: 'Ready Packages' },
+  { href: '/ai-tools', icon: '', label: 'AI Tools' },
+  { href: '/downloads', icon: '', label: 'Downloads' },
+  { href: '/share', icon: '', label: 'Share Center' },
+  { href: '/settings', icon: '', label: 'Settings' },
 ];
 const BOTTOM = [NAV[0], NAV[1], NAV[2], NAV[4], NAV[5]];
 
@@ -21,16 +27,17 @@ function Links({ onClick }: { onClick?: () => void }) {
         const on = path === n.href || path.startsWith(n.href + '/');
         return (
           <Link key={n.href} href={n.href} onClick={onClick} className={clsx('flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition', on ? 'bg-brand-50 font-semibold text-brand-700' : 'text-slate-600 hover:bg-slate-50')}>
-            <span className="w-5 text-center text-lg">{n.icon}</span>{n.label}
+            {n.label}
           </Link>
         );
       })}
     </nav>
   );
 }
+
 const Logo = () => (
   <Link href="/dashboard" className="flex items-center gap-2.5">
-    <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-brand-600 to-violet-600 text-lg">ðŸ›ï¸</span>
+    <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-brand-600 to-violet-600 text-lg">G</span>
     <span className="font-display text-lg font-bold">GovDocs <span className="text-brand-600">AI</span></span>
   </Link>
 );
@@ -52,14 +59,14 @@ export function Shell({ children }: { children: React.ReactNode }) {
         <div className="ml-auto flex items-center gap-2 sm:gap-3">
           <ThemeToggle />
           <ProfileControl />
-          <button onClick={() => setOpen(true)} aria-label="Menu" className="rounded-lg p-2 text-xl hover:bg-slate-100 lg:hidden">â˜°</button>
+          <button onClick={() => setOpen(true)} aria-label="Menu" className="rounded-lg p-2 text-xl hover:bg-slate-100 lg:hidden">Menu</button>
         </div>
       </header>
       {open && (
         <div className="fixed inset-0 z-50 lg:hidden" onClick={() => setOpen(false)}>
           <div className="absolute inset-0 bg-slate-900/50" />
           <div className="absolute right-0 top-0 h-full w-72 animate-up overflow-y-auto bg-white p-4" onClick={(e) => e.stopPropagation()}>
-            <div className="mb-4 flex items-center justify-between"><Logo /><button onClick={() => setOpen(false)} className="text-2xl text-slate-400">Ã—</button></div>
+            <div className="mb-4 flex items-center justify-between"><Logo /><button onClick={() => setOpen(false)} className="text-2xl text-slate-400">Close</button></div>
             <Links onClick={() => setOpen(false)} />
           </div>
         </div>
@@ -70,10 +77,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
       <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
         {BOTTOM.map((n) => {
           const on = path === n.href || path.startsWith(n.href + '/');
-          return <Link key={n.href} href={n.href} className={clsx('flex flex-col items-center gap-0.5 py-2 text-[10px] font-medium', on ? 'text-brand-700' : 'text-slate-500')}><span className="text-xl">{n.icon}</span>{n.label.split(' ')[0]}</Link>;
+          return <Link key={n.href} href={n.href} className={clsx('flex flex-col items-center gap-0.5 py-2 text-[10px] font-medium', on ? 'text-brand-700' : 'text-slate-500')}>{n.label.split(' ')[0]}</Link>;
         })}
       </nav>
     </div>
   );
 }
-

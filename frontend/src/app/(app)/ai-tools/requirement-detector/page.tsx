@@ -32,16 +32,16 @@ export default function Detector() {
           <h2 className="mb-3 font-display font-bold">1. Paste the notice</h2>
           <Textarea rows={9} value={text} onChange={(e) => setText(e.target.value)} placeholder={'Photograph: JPEG, 20 KB to 50 KB, 200 x 230 pixels, white background.\nSignature: JPEG, 10-20 KB, 140 x 60 pixels.\nDocuments: PDF, max 300 KB.'} />
           <div className="my-3 text-center text-xs text-slate-400">— or —</div>
-          <button onClick={() => ref.current?.click()} className="w-full rounded-xl border-2 border-dashed border-slate-300 p-4 text-sm text-slate-500 hover:border-brand-200">{img ? `✅ ${img.name}` : '🖼️ Upload a screenshot of the instructions'}</button>
+          <button onClick={() => ref.current?.click()} className="w-full rounded-xl border-2 border-dashed border-slate-300 p-4 text-sm text-slate-500 hover:border-brand-200">{img ? ` ${img.name}` : ' Upload a screenshot of the instructions'}</button>
           <input ref={ref} type="file" accept="image/*" hidden onChange={(e) => setImg(e.target.files?.[0] || null)} />
           {img && <button className="mt-1 text-xs text-red-600" onClick={() => setImg(null)}>Remove screenshot</button>}
-          <Button className="mt-4 w-full" size="lg" loading={busy} disabled={!text.trim() && !img} onClick={detect}>🤖 Read requirements</Button>
+          <Button className="mt-4 w-full" size="lg" loading={busy} disabled={!text.trim() && !img} onClick={detect}> Read requirements</Button>
           <p className="mt-3 text-[11px] text-slate-400">Notice text is public information. It is only sent to an AI service if you set a Gemini key; otherwise built-in rules read it on your own server.</p>
         </Card>
         <Card className="p-5">
           <h2 className="mb-3 font-display font-bold">2. Check & use</h2>
           {busy && <div className="grid place-items-center py-16 text-brand-600"><Spinner className="h-7 w-7" /></div>}
-          {!busy && !res && <div className="py-16 text-center text-sm text-slate-400"><div className="mb-2 text-5xl">📄</div>Results appear here</div>}
+          {!busy && !res && <div className="py-16 text-center text-sm text-slate-400"><div className="mb-2 text-5xl"></div>Results appear here</div>}
           {res && (
             <div className="space-y-3">
               <div className="flex flex-wrap items-center gap-2">{res.exam && <Badge color="#2563eb">{res.exam}</Badge>}<Badge color={res.source === 'ai' ? '#059669' : '#64748b'}>{res.source === 'ai' ? 'AI' : 'Built-in rules'}</Badge></div>
@@ -50,12 +50,12 @@ export default function Detector() {
                 <div key={i} className="space-y-2 rounded-xl border border-slate-200 p-3">
                   <div className="flex items-center gap-2"><Input className="py-1.5 font-semibold" value={it.label} onChange={(e) => upd(i, 'label', e.target.value)} /><Select className="w-28 py-1.5" value={it.format || ''} onChange={(e) => upd(i, 'format', e.target.value)}><option value="">any</option><option value="jpg">JPG</option><option value="png">PNG</option><option value="pdf">PDF</option></Select></div>
                   <div className="grid grid-cols-4 gap-2">{[['minKB', 'Min KB'], ['maxKB', 'Max KB'], ['width', 'Width'], ['height', 'Height']].map(([k, l]) => <label key={k} className="text-[10px] font-semibold text-slate-500">{l}<Input className="mt-0.5 px-2 py-1.5" inputMode="decimal" value={(it as any)[k] ?? ''} onChange={(e) => upd(i, k, e.target.value)} /></label>)}</div>
-                  {it.notes && <div className="text-xs text-amber-700">⚠️ {it.notes}</div>}
-                  <Button size="sm" variant="secondary" onClick={() => { setPickFor(it); setDocId(''); }}>⚡ Apply to a file</Button>
+                  {it.notes && <div className="text-xs text-amber-700"> {it.notes}</div>}
+                  <Button size="sm" variant="secondary" onClick={() => { setPickFor(it); setDocId(''); }}> Apply to a file</Button>
                 </div>
               ))}
               {res.notes && <div className="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">{res.notes}</div>}
-              {res.items.length > 0 && <Button className="w-full" variant="secondary" onClick={() => setSave(true)}>💾 Save these as my preset</Button>}
+              {res.items.length > 0 && <Button className="w-full" variant="secondary" onClick={() => setSave(true)}> Save these as my preset</Button>}
             </div>
           )}
         </Card>
