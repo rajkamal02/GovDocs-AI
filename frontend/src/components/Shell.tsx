@@ -1,14 +1,15 @@
-'use client';
+﻿'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import clsx from 'clsx';
 import { UserBadge, ProfileControl } from '@/lib/auth';
+import ThemeToggle from '@/components/ThemeToggle';
 
 const NAV = [
-  { href: '/dashboard', icon: '📊', label: 'Dashboard' }, { href: '/vault', icon: '🗂️', label: 'My Documents' }, { href: '/upload', icon: '⬆️', label: 'Upload Center' },
-  { href: '/presets', icon: '🎯', label: 'Govt Presets' }, { href: '/packages', icon: '📦', label: 'Ready Packages' }, { href: '/ai-tools', icon: '🤖', label: 'AI Tools' },
-  { href: '/downloads', icon: '📥', label: 'Downloads' }, { href: '/share', icon: '🔗', label: 'Share Center' }, { href: '/settings', icon: '⚙️', label: 'Settings' },
+  { href: '/dashboard', icon: 'ðŸ“Š', label: 'Dashboard' }, { href: '/vault', icon: 'ðŸ—‚ï¸', label: 'My Documents' }, { href: '/upload', icon: 'â¬†ï¸', label: 'Upload Center' },
+  { href: '/presets', icon: 'ðŸŽ¯', label: 'Govt Presets' }, { href: '/packages', icon: 'ðŸ“¦', label: 'Ready Packages' }, { href: '/ai-tools', icon: 'ðŸ¤–', label: 'AI Tools' },
+  { href: '/downloads', icon: 'ðŸ“¥', label: 'Downloads' }, { href: '/share', icon: 'ðŸ”—', label: 'Share Center' }, { href: '/settings', icon: 'âš™ï¸', label: 'Settings' },
 ];
 const BOTTOM = [NAV[0], NAV[1], NAV[2], NAV[4], NAV[5]];
 
@@ -29,29 +30,10 @@ function Links({ onClick }: { onClick?: () => void }) {
 }
 const Logo = () => (
   <Link href="/dashboard" className="flex items-center gap-2.5">
-    <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-brand-600 to-violet-600 text-lg">🏛️</span>
+    <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-brand-600 to-violet-600 text-lg">ðŸ›ï¸</span>
     <span className="font-display text-lg font-bold">GovDocs <span className="text-brand-600">AI</span></span>
   </Link>
 );
-
-function ThemeToggle() {
-  return (
-    <button
-      type="button"
-      onClick={() => {
-        const dark = !document.documentElement.classList.contains('dark');
-        document.documentElement.classList.toggle('dark', dark);
-        localStorage.setItem('govdocs-theme', dark ? 'dark' : 'light');
-      }}
-      aria-label="Toggle light and dark mode"
-      title="Toggle light and dark mode"
-      className="grid h-10 w-10 place-items-center rounded-xl border border-slate-200 bg-white text-lg transition hover:bg-slate-50"
-    >
-      <span className="theme-icon-sun" aria-hidden="true">☀</span>
-      <span className="theme-icon-moon" aria-hidden="true">☾</span>
-    </button>
-  );
-}
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
@@ -70,14 +52,14 @@ export function Shell({ children }: { children: React.ReactNode }) {
         <div className="ml-auto flex items-center gap-2 sm:gap-3">
           <ThemeToggle />
           <ProfileControl />
-          <button onClick={() => setOpen(true)} aria-label="Menu" className="rounded-lg p-2 text-xl hover:bg-slate-100 lg:hidden">☰</button>
+          <button onClick={() => setOpen(true)} aria-label="Menu" className="rounded-lg p-2 text-xl hover:bg-slate-100 lg:hidden">â˜°</button>
         </div>
       </header>
       {open && (
         <div className="fixed inset-0 z-50 lg:hidden" onClick={() => setOpen(false)}>
           <div className="absolute inset-0 bg-slate-900/50" />
           <div className="absolute right-0 top-0 h-full w-72 animate-up overflow-y-auto bg-white p-4" onClick={(e) => e.stopPropagation()}>
-            <div className="mb-4 flex items-center justify-between"><Logo /><button onClick={() => setOpen(false)} className="text-2xl text-slate-400">×</button></div>
+            <div className="mb-4 flex items-center justify-between"><Logo /><button onClick={() => setOpen(false)} className="text-2xl text-slate-400">Ã—</button></div>
             <Links onClick={() => setOpen(false)} />
           </div>
         </div>
@@ -94,3 +76,4 @@ export function Shell({ children }: { children: React.ReactNode }) {
     </div>
   );
 }
+

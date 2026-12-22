@@ -34,7 +34,7 @@ export default function RootLayout({
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem('govdocs-theme');var d=t?t==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.classList.toggle('dark',d)}catch(_){}})()`,
+            __html: `(function(){try{var t=localStorage.getItem('govdocs-theme');var d=t?t==='dark':true;document.documentElement.classList.toggle('dark',d)}catch(_){}})()`,
           }}
         />
       </head>
