@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import ThemeToggle from '@/components/ThemeToggle';
 
@@ -19,11 +19,13 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
   const [loading, setLoading] = useState(false);
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError('');
+    setSuccess('');
 
     if (password.length < 10) {
       setError('Password must contain at least 10 characters.');
@@ -42,10 +44,13 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
 
     setLoading(true);
     try {
-      if (isRegister) await register(email, password);
-      else await login(email, password);
-
-      router.replace('/dashboard');
+      if (isRegister) {
+        await register(email, password);
+        setSuccess('Account created. Please check your email and click the verification link before signing in.');
+      } else {
+        await login(email, password);
+        router.replace('/dashboard');
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Authentication failed.');
     } finally {
@@ -144,6 +149,14 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
             </div>
           </div>
 
+          {!isRegister && (
+            <div className="text-right">
+              <Link href="/forgot-password" className="text-sm font-semibold text-blue-600 hover:underline">
+                Forgot password?
+              </Link>
+            </div>
+          )}
+
           {isRegister && (
             <div>
               <label htmlFor="confirm" className="mb-1.5 block text-sm font-medium text-slate-700">
@@ -173,6 +186,17 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
           {error && (
             <div role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-3 text-sm text-red-700">
               {error}
+            </div>
+          )}
+
+          {success && (
+            <div role="status" className="rounded-lg border border-green-200 bg-green-50 px-3 py-3 text-sm text-green-800">
+              {success}
+              <div className="mt-2">
+                <Link href="/sign-in" className="font-semibold text-blue-700 hover:underline">
+                  Go to sign in
+                </Link>
+              </div>
             </div>
           )}
 

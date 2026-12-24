@@ -96,7 +96,7 @@ export class UserCredential {
   @Index({ unique: true }) @Column({ type: 'varchar' }) email: string;
   @Index({ unique: true }) @Column({ type: 'varchar' }) userId: string;
   @Column({ type: 'varchar' }) passwordHash: string;
-  @Column({ type: 'boolean', default: true }) emailVerified: boolean;
+  @Column({ type: 'boolean', default: false }) emailVerified: boolean;
   @CreateDateColumn() createdAt: Date;
 }
 

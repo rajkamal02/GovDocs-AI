@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, {
   createContext, useCallback, useContext, useEffect,
@@ -145,12 +145,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     externalTokenRef.current = null;
     externalSignOutRef.current = null;
 
-    const result = await request<AuthResult>('/auth/register', {
+    localStorage.removeItem(KEY);
+    setToken(null);
+    setUser(null);
+
+    await request<{ message: string }>('/auth/register', {
       method: 'POST',
       body: { email: email.trim(), password },
     });
-
-    save(result);
   }, [save]);
 
   const getToken = useCallback(async () => {

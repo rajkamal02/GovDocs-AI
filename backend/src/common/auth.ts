@@ -118,6 +118,14 @@ export class AuthGuard implements CanActivate {
           'Account not found. Please sign in again.',
         );
       }
+
+      // Revoke application sessions after password reset.
+      // Legacy tokens without a version remain valid only at version zero.
+      if (Number(payload.ver ?? 0) !== Number(user.authVersion || 0)) {
+        throw new UnauthorizedException(
+          'Session expired. Please sign in again.',
+        );
+      }
     } else {
       throw new UnauthorizedException(
         'Session expired. Please sign in again.',

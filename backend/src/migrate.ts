@@ -3,6 +3,7 @@ import { config } from './config';
 import { ENTITIES } from './entities';
 import { CreateUserCredentials1766360000000 } from './migrations/1766360000000-CreateUserCredentials';
 import { AddEmailVerificationAndAuthTokens1766440000000 } from './migrations/1766440000000-AddEmailVerificationAndAuthTokens';
+import { RequireEmailVerification1766450000000 } from './migrations/1766450000000-RequireEmailVerification';
 
 async function main() {
   if (config.db.type !== 'postgres' || !config.db.url) {
@@ -28,6 +29,7 @@ async function main() {
     migrations: [
       CreateUserCredentials1766360000000,
       AddEmailVerificationAndAuthTokens1766440000000,
+      RequireEmailVerification1766450000000,
     ],
     migrationsTableName: 'typeorm_migrations',
     synchronize: false,
