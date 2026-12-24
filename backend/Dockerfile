@@ -11,7 +11,7 @@ RUN npm run build && npm prune --omit=dev
 FROM node:20-bookworm-slim
 # Ghostscript = strong PDF compression. LibreOffice (DOCX conversion) is optional and large:
 #   docker build --build-arg WITH_LIBREOFFICE=true ...
-ARG WITH_LIBREOFFICE=false
+ARG WITH_LIBREOFFICE=true
 RUN apt-get update && apt-get install -y --no-install-recommends ghostscript fonts-dejavu-core ca-certificates \
  && if [ "$WITH_LIBREOFFICE" = "true" ]; then apt-get install -y --no-install-recommends libreoffice-writer; fi \
  && rm -rf /var/lib/apt/lists/*
